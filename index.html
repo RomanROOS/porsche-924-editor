@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<title>Porsche 924 editor</title>
+<meta name="claude:search" content="Interaktívny 3D model Porsche 924 s editorom. Auto sa dá prestavať na púštny rally špeciál s vymeniteľnou výbavou, rozložiť na viac ako sto dielov, otvoriť, prezrieť zvnútra, prerezať, zobraziť v röntgenovom režime a jazdiť s ním po púšti pedálmi a volantom. Diely možno posúvať, otáčať, farbiť, kopírovať a exportovať. Exploded view, x-ray, car configurator, CAD viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* sťahovanie súborov mimo Claude */
+if(!window.claude)window.claude={use:async()=>({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}})};</script>
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#e4e3de,#191a1c);--bg:light-dark(#fff,#0f1011);--ink:light-dark(#141414,#f2f1ee);--mute:light-dark(#62615d,#a3a29d);--line:light-dark(#dddcd6,#2c2d30);--fill:light-dark(#f1f0ec,#202124);--acc:light-dark(#b3161b,#ff5a4f);--on:light-dark(#fff,#160504)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #2f7dff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr)}
+#stage{position:relative;background:var(--stage);overflow:hidden;color:var(--ink)}
+#stage.x{background:#0b1828;color:#e8f1fb}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:start;gap:10px;pointer-events:none}
+#hud>*{pointer-events:auto}
+h1{font-size:19px;font-weight:700;line-height:1.1;margin:0;letter-spacing:-.01em}
+#hud p{margin:2px 0 0;font-size:13px;opacity:.75}
+.ic{display:flex;gap:6px}.ic button{width:44px;height:44px;border-radius:12px;border:0;background:var(--ov)}#stage{--ov:light-dark(#d3d2cc,#2b2c2f)}#stage.x{--ov:#1e2d40}#stage.s{color:#17130c;--ov:#e9d9bb}#stage.s #modes button[aria-pressed=true]{background:#17130c;color:#f6ead4}.in #hud>div:first-child{visibility:hidden}
+.ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.ic button:disabled{opacity:.35}
+#modes{position:absolute;left:14px;bottom:12px;display:flex;background:var(--ov);border-radius:12px;padding:3px}
+#modes button{border:0;background:none;height:40px;padding:0 13px;border-radius:9px;font-weight:600;font-size:14px}
+#modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.x #modes button[aria-pressed=true]{background:#e8f1fb;color:#0b1828}
+#tag{position:absolute;right:14px;bottom:12px;max-width:46%;text-align:right;font-size:13px;font-weight:600;line-height:1.25;border:0;background:none;padding:6px 0;color:inherit}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px}
+#load p{margin:6px 0 0;opacity:.7}
+#godrive{position:absolute;right:14px;bottom:12px;height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;font-size:15px}
+#tag{bottom:62px}
+#drive{display:none;position:absolute;inset:0;pointer-events:none;color:#17130c;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.driving #drive{display:block}.driving #hud,.driving #modes,.driving #godrive,.driving #tag,.driving #sheet,.driving nav{display:none!important}
+.driving #app{display:block}.driving #stage{height:100%}
+#drive button,#dwh{pointer-events:auto;touch-action:none}
+#dtop{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px auto;display:flex;justify-content:space-between;align-items:start;gap:8px}
+#dtop button{display:block;height:44px;padding:0 13px;border:0;border-radius:12px;background:#f3e6cddd;color:#17130c;font-weight:600;font-size:14px}
+#dtop div>button+button{margin-top:7px;width:100%}
+#dsp{text-align:center;line-height:1}#dsp b{display:block;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#dsp span{font-size:14px;font-weight:600}
+#dped{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:12px;align-items:end}
+#dped button{position:relative;border:0;border-radius:14px;background:#17130ce0;color:#f6ead4;padding:0;font-weight:700;font-size:14px;transform-origin:50% 100%;transition:transform .08s}
+#dbrk{width:76px;height:94px}#dgas{width:64px;height:136px}
+#dped i{position:absolute;inset:12px 11px 36px;border-radius:7px;background:repeating-linear-gradient(#6b6052 0 5px,transparent 5px 12px)}
+#dped span{position:absolute;inset:auto 0 11px;text-align:center}
+#dped button.on{transform:perspective(300px) rotateX(24deg) scaleY(.94);background:#e0641c;color:#1c0d02}#dped .on i{background:repeating-linear-gradient(#1c0d02 0 5px,transparent 5px 12px)}
+#dwh{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:min(48vw,188px);aspect-ratio:1;cursor:grab}
+#dwheel{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+#dsp small{display:block;margin-top:7px;font-size:12px;font-weight:600;line-height:1.25}
+.cabin #dped button{background:#17130c9c}.cabin #dwheel{opacity:.62}.cabin #dsp{color:#fff;text-shadow:0 1px 5px #000a}
+@media (max-width:700px) and (orientation:portrait){.cabin #dwh{width:150px}.cabin #dgas{height:108px}.cabin #dbrk{height:80px}}
+</style>
+<div id="app">
+<main id="stage">
+  <div id="load"><h1>Porsche 924</h1><p id="loadt">Načítavam 3D knižnicu…</p></div>
+  <div id="hud"><div><h1>Porsche 924</h1><p>2.0, model 1976–1985</p></div>
+    <div class="ic"><button id="undo" aria-label="Späť" disabled><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" aria-label="Znova" disabled><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="home" aria-label="Obnoviť pohľad"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
+  <div id="modes" role="group" aria-label="Zobrazenie"><button data-m="solid" aria-pressed="true">Plný</button><button data-m="xray" aria-pressed="false">Röntgen</button><button data-m="wire" aria-pressed="false">Drôtový</button></div>
+  <button id="godrive">Jazdiť</button>
+  <button id="tag"></button>
+  <div id="drive">
+    <div id="dtop"><button id="dexit">Ukončiť jazdu</button><div id="dsp" role="status"><b id="kmh">0</b><span id="gear">km/h</span><small id="dinfo"></small></div><div><button id="dcam">Z kabíny</button><button id="dsnd" aria-pressed="true">Stíšiť</button><button id="dres">Na štart</button></div></div>
+    <div id="dped"><button id="dbrk" aria-label="Brzda, v stoji spiatočka"><i></i><span>Brzda</span></button><button id="dgas" aria-label="Plyn"><i></i><span>Plyn</span></button></div>
+    <div id="dwh"><svg id="dwheel" viewBox="-100 -100 200 200" role="slider" aria-label="Volant" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><circle r="84" fill="none" stroke="#15120e" stroke-width="22"/><circle r="84" fill="none" stroke="#4a4239" stroke-width="22" stroke-dasharray="1.5 9.5" opacity=".7"/><path d="M-76-7Q-40-16-20-14H20Q40-16 76-7V11Q40 12 16 26L11 76H-11L-16 26Q-40 12-76 11Z" fill="#25201a"/><circle r="25" fill="#15120e"/><circle r="13" fill="none" stroke="#8a7c68" stroke-width="2"/><path d="M-5-95H5V-73H-5Z" fill="#e0641c"/></svg></div>
+  </div>
+</main>
+<style>
+#sheet{height:min(38vh,340px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px;border-top:1px solid var(--line)}
+#sheet.off{display:none}
+#sheet section{display:none}#sheet section.on{display:block}
+h2{font-size:14px;font-weight:600;margin:18px 0 8px}h2:first-child,.on>h2:first-of-type{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.b{min-height:44px;border:1px solid var(--line);background:var(--fill);border-radius:11px;padding:0 13px;font-weight:500;font-size:14px}
+.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b.main{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.b:disabled{opacity:.4}
+.h{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.h::-webkit-scrollbar{display:none}.h>*{flex:none}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 0}dt{font-size:13px;color:var(--mute);line-height:1.2}dd{margin:3px 0 0;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}@media(max-width:420px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#kit h2:first-of-type{margin-top:18px}
+.row{display:grid;grid-template-columns:8.6em minmax(0,1fr) 4.2em;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:-10px;border:0}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:0}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--fill);padding:5px}
+input[type=number],input[type=search],input[type=text]{height:44px;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px;font-size:16px}
+.xyz{display:grid;grid-template-columns:5.2em repeat(3,minmax(0,1fr));gap:7px;align-items:center;margin-top:7px;font-size:14px}
+.xyz b{font-weight:500;text-align:center;font-size:13px;color:var(--mute)}
+.xyz input{padding:0 4px;text-align:center}
+#nm{font-size:18px;font-weight:700;line-height:1.2;margin:0}
+.note{color:var(--mute);font-size:14px;margin:4px 0 12px;max-width:62ch}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:9px;align-items:center;min-height:50px;font-weight:600;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary i{width:12px;height:12px;border-radius:4px}
+summary small{font-weight:400;color:var(--mute);font-size:13px;margin-left:5px}
+.t{min-width:64px;height:44px;border:0;background:none;font-size:13px;color:var(--mute);border-radius:9px;font-weight:500;padding:0 6px}
+.t[aria-pressed=true]{color:var(--ink)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;padding-left:23px}
+.it button:first-child{border:0;background:none;text-align:left;min-height:44px;padding:4px 0;font-size:14.5px}
+.it.sel button:first-child{color:#2f7dff;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;height:52px;font-size:13px;font-weight:500;color:var(--mute);padding:0}
+nav button[aria-selected=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+a{color:inherit}
+#msg{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:11px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88vw;z-index:5}
+#msg.on{opacity:1}
+@media(min-width:860px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 372px}#stage{grid-row:1/3}nav{grid-column:2;grid-row:1;border-top:0;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}#sheet,#sheet.off{display:block;grid-column:2;height:auto;border-top:0;border-left:1px solid var(--line)}}
+</style>
+<div id="sheet">
+<section id="s-kit" class="on"><div id="kit"></div></section>
+<section id="s-view">
+  <h2>Pohľad</h2><div class="chips" id="views"></div>
+  <h2>Otváranie</h2><div class="chips" id="opens"></div>
+  <h2>Farba laku</h2><div class="chips" id="paints"></div>
+  <h2>Povrch</h2><label class="row"><span>Púštny prach</span><input id="dust" type="range" min="0" max="1" step=".01"><output id="dusto"></output></label>
+  <h2>Röntgen</h2><label class="row"><span>Viditeľnosť obalu</span><input id="xs" type="range" min="0" max="1" step=".01" value=".45"><output id="xso"></output></label>
+  <h2>Rez autom</h2><div class="chips" id="cuts"></div><label class="row"><span>Poloha rezu</span><input id="cut" type="range" min="-1" max="1" step=".005" value="0"><output id="cuto"></output></label>
+</section>
+<section id="s-exp">
+  <h2>Rozklad na diely</h2><label class="row"><span>Rozloženie</span><input id="ex" type="range" min="0" max="1" step=".005" value="0"><output id="exo">0 %</output></label>
+  <div class="chips"><button class="b main" id="exgo">Rozložiť</button><button class="b" id="solo" aria-pressed="true">Len vybraná skupina</button><button class="b" id="run" aria-pressed="false">Beh motora</button><button class="b" id="dims" aria-pressed="false">Rozmery</button></div>
+  <h2>Čo sa rozkladá</h2><div class="chips" id="exg"></div>
+</section>
+<section id="s-parts">
+  <input id="q" type="search" placeholder="Hľadať diel" aria-label="Hľadať diel">
+  <div class="chips" style="margin:10px 0 12px"><button class="b" id="showall">Zobraziť všetko</button><button class="b" id="mech">Len mechanika</button><button class="b" id="onlyeng">Len motor</button></div>
+  <div id="tree"></div>
+</section>
+<section id="s-edit"><div id="edit"></div></section>
+<section id="s-file">
+  <h2>Projekt</h2><p class="note">Úpravy sa priebežne ukladajú v tomto prehliadači. Súbor projektu slúži ako záloha a na prenos do iného zariadenia.</p>
+  <div class="chips"><button class="b main" data-x="json">Uložiť projekt</button><button class="b" id="openp">Otvoriť projekt</button><button class="b" id="reset">Pôvodný stav</button><input id="pf" type="file" accept=".json,application/json" hidden></div>
+  <h2>Export viditeľného modelu</h2><div class="chips"><button class="b" data-x="glb">GLB v ZIP (Blender)</button><button class="b" data-x="stl">STL (mm)</button><button class="b" data-x="png">Obrázok PNG</button></div><p class="note" id="dlnote" hidden>V tomto zobrazení nie je sťahovanie dostupné.</p>
+  <h2>Podklady a presnosť</h2><p class="note">Overené rozmery: rázvor 2 400 mm, dĺžka 4 213 mm, šírka 1 685 mm, výška 1 270 mm, rozchod 1 418 / 1 372 mm. Obrys karosérie, dverí, okien a podbehov je odčítaný z bočného výkresu; horný obrys sa od neho líši v priemere o 7 mm. Šírky sú porovnané s predným a zadným pohľadom. Predok, interiér a motorový priestor sú upravené podľa fotografií auta z roku 1978. Mechanické diely majú správne usporiadanie, ich tvary a polohy sú zjednodušené a odhadnuté. Model neslúži na výrobu ani na opravu auta.</p>
+  <p class="note">Zdroje: <a href="https://getoutlines.com/blueprints/28247/1977-porsche-924-coupe-blueprints">bočný výkres 924 (1977)</a>, <a href="https://getoutlines.com/blueprints/1891/1978-porsche-924-turbo-coupe-blueprints">predný a zadný pohľad</a>, <a href="https://www.pcarmarket.com/auction/1978-porsche-924-1/">fotografie auta z roku 1978</a>, <a href="https://www.carsguide.com.au/porsche/924/car-dimensions">rozmery</a>, <a href="https://www.porsche.com/stories/innovation/porsche-transaxle-models/">koncepcia transaxle</a>. Neoficiálny model, nesúvisí so značkou Porsche.</p>
+</section>
+</div>
+<nav role="tablist"><button data-t="kit" aria-selected="true">Výbava</button><button data-t="view">Pohľad</button><button data-t="exp">Rozklad</button><button data-t="parts">Diely</button><button data-t="edit">Upraviť</button><button data-t="file">Súbor</button></nav>
+</div><div id="msg" role="status"></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/TransformControls.js"></script>
+<script src="lib/GLTFExporter.js"></script>
+<script src="lib/STLExporter.js"></script>
+<script src="kit.js"></script>
+<script src="detail.js"></script>
+<script src="model.js"></script>
+<script src="drive.js"></script>
+<script src="app.js"></script>
+</body></html>

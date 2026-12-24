@@ -1,0 +1,34 @@
+{
+ "app": "p924",
+ "v": 1,
+ "paint": "#b3161b",
+ "kit": {
+  "tyre": "std",
+  "rim": "std",
+  "susp": "0",
+  "flare": "no",
+  "skid": "no",
+  "bump": "eu",
+  "bull": "no",
+  "lamps": "no",
+  "rack": "no",
+  "rlight": "no",
+  "seats": "std",
+  "spoil": "no",
+  "livery": "no",
+  "num": "",
+  "rimc": "#c3c6c9",
+  "on": [
+   "strip"
+  ]
+ },
+ "par": {
+  "ride": 0,
+  "track": 0,
+  "flare": 0,
+  "rim": 1
+ },
+ "dust": 0,
+ "ed": {},
+ "add": []
+}

@@ -1,0 +1,47 @@
+{
+ "app": "p924",
+ "v": 1,
+ "paint": "#cbb285",
+ "kit": {
+  "tyre": "mt",
+  "rim": "bead",
+  "susp": "70",
+  "flare": "wide",
+  "skid": "alu",
+  "bump": "steel",
+  "bull": "hoop",
+  "lamps": "w4",
+  "rack": "basket",
+  "rlight": "led",
+  "seats": "bucket",
+  "spoil": "lip",
+  "livery": "stripes",
+  "num": "24",
+  "rimc": "#ecebe5",
+  "on": [
+   "sliders",
+   "rguard",
+   "flaps",
+   "hooks",
+   "snork",
+   "vents",
+   "cage",
+   "nav",
+   "xtank",
+   "ext",
+   "spare",
+   "cans",
+   "plates",
+   "shovel"
+  ]
+ },
+ "par": {
+  "ride": -0.07,
+  "track": 0.025,
+  "flare": 0,
+  "rim": 1
+ },
+ "dust": 0.55,
+ "ed": {},
+ "add": []
+}
